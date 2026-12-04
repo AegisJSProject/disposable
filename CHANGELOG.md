@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [v1.0.4] - 2026-12-04
+
+### Added
+- Add disposable `Map` & `Set`
+
+### Changed
+- Harden npm install scripts and GitHub Actions
+
 ## [v1.0.3] - 2026-02-07
 
 ### Fixed
