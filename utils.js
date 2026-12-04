@@ -7,21 +7,19 @@ export class DisposableAbortController extends AbortController {
 }
 
 export class DisposableObjectURL extends String {
-	#disposed = false;
+	#controller = new AbortController();
 
 	constructor(blob, { signal } = {}) {
-		if (! (blob instanceof Blob)) {
-			throw new TypeError('Expected a `Blob` or `File` object.');
-		} else if (signal?.aborted) {
+		if (signal?.aborted) {
 			throw signal.reason;
 		} else {
 			super(URL.createObjectURL(blob));
-			signal?.addEventListener('abort', this[Symbol.dispose].bind(this), { once: true });
+			signal?.addEventListener('abort', () => this[Symbol.dispose](), { once: true, signal: this.#controller.signal });
 		}
 	}
 
 	get disposed() {
-		return this.#disposed;
+		return this.#controller.signal.aborted;
 	}
 
 	revoke() {
@@ -29,9 +27,9 @@ export class DisposableObjectURL extends String {
 	}
 
 	[Symbol.dispose]() {
-		if (! this.#disposed) {
-			this.#disposed = true;
+		if (! this.#controller.signal.aborted) {
 			URL.revokeObjectURL(this.toString());
+			this.#controller.abort();
 		}
 	}
 }
@@ -138,3 +136,23 @@ export class DisposableTask {
 		return this.#resolvers.promise.finally(callback);
 	}
 }
+
+export class DisposeableMap extends Map {
+	[Symbol.dispose]() {
+		this.clear();
+	}
+}
+
+export class DisposableSet extends Set {
+	[Symbol.dispose]() {
+		this.clear();
+	}
+}
+
+const stack = new DisposableStack();
+const set = stack.use(new DisposableSet([1, 2, 3]));
+set.add(4);
+stack.dispose();
+console.log(set);
+set.add(5);
+console.log(set);
