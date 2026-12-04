@@ -7,7 +7,7 @@ import {
 	DisposableObjectURL,
 	DisposableTask,
 	guard,
-	whenDisposed
+	whenDisposed,
 } from './disposable.js';
 
 // ==========================================

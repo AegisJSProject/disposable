@@ -85,4 +85,6 @@ export const HTMLDisposableStackElement = 'customElements' in globalThis ? class
 	}
 } : undefined;
 
-globalThis?.customElements?.define('disposable-stack', HTMLDisposableStackElement);
+if (typeof globalThis.customElements === 'object' && typeof customElements.get('disposable-stack') !== 'function') {
+	customElements.define('disposable-stack', HTMLDisposableStackElement);
+}
